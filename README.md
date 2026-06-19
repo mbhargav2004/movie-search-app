@@ -1,16 +1,93 @@
-# React + Vite
+# Movie Search App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Overview
 
-Currently, two official plugins are available:
+Movie Search App is a React-based web application that allows users to search for movies using the OMDB API, view detailed movie information, and manage a personal watchlist.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+* Search movies by title
+* View movie posters, titles, and release years
+* Fetch detailed movie information in a modal
+* Close modal using backdrop click or Escape key
+* Add movies to a watchlist
+* Remove movies from a watchlist
+* Persist watchlist using localStorage
+* Toggle between Search View and Watchlist View
+* Visual indicator for movies already added to the watchlist
+* Responsive user interface
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech Stack
 
-## Expanding the ESLint configuration
+* React (Vite)
+* JavaScript (ES6+)
+* CSS3
+* OMDB API
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Installation
+
+1. Clone the repository
+
+```bash
+git clone <your-repository-url>
+```
+
+2. Navigate to the project folder
+
+```bash
+cd movie-search-app
+```
+
+3. Install dependencies
+
+```bash
+npm install
+```
+
+4. Configure OMDB API key
+
+Create or update:
+
+```text
+src/config/config.js
+```
+
+Add:
+
+```js
+export const API_KEY = "YOUR_OMDB_API_KEY";
+```
+
+5. Run the development server
+
+```bash
+npm run dev
+```
+
+6. Open in browser
+
+```text
+http://localhost:5173
+```
+
+## Project Structure
+
+src
+├── components
+├── services
+├── config
+├── App.jsx
+├── App.css
+└── main.jsx
+
+## Future Improvements
+
+* Debounced search
+* Movie type filters
+* Sorting by year
+* React.memo optimization
+* Improved mobile experience
+
+## Author
+
+Manikonda Jaya Bhargav
