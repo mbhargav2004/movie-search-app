@@ -19,7 +19,7 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [selectedMovie, setSelectedMovie] = useState(null);
-
+  const [page, setPage] = useState(1);
   const [showWatchlist, setShowWatchlist] =
     useState(false);
 
@@ -34,39 +34,38 @@ function App() {
     });
 
   useEffect(() => {
-    const fetchMovies = async () => {
-      if (!query.trim()) {
+  const fetchMovies = async () => {
+    if (!query.trim()) {
+      setMovies([]);
+      setError("");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError("");
+
+      const data = await searchMovies(
+        query,
+        page
+      );
+
+      if (data.Response === "False") {
         setMovies([]);
-        setError("");
-        return;
+        setError("No movies found");
+      } else {
+        setMovies(data.Search);
       }
+    } catch (error) {
+      setMovies([]);
+      setError("Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-      try {
-        setLoading(true);
-        setError("");
-
-        const data =
-          await searchMovies(query);
-
-        if (data.Response === "False") {
-          setMovies([]);
-          setError("No movies found");
-        } else {
-          setMovies(data.Search);
-        }
-      } catch (error) {
-        setMovies([]);
-        setError(
-          "Something went wrong"
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchMovies();
-  }, [query]);
-
+  fetchMovies();
+}, [query, page]);
   useEffect(() => {
     const handleEscape = (e) => {
       if (e.key === "Escape") {
@@ -176,9 +175,31 @@ function App() {
               }
               watchlist={watchlist}
             />
+            
           )}
         </>
       )}
+<div className="pagination">
+  <button
+    onClick={() =>
+      setPage((prev) =>
+        Math.max(prev - 1, 1)
+      )
+    }
+  >
+    Previous
+  </button>
+
+  <span>Page {page}</span>
+
+  <button
+    onClick={() =>
+      setPage((prev) => prev + 1)
+    }
+  >
+    Next
+  </button>
+</div>
 
       {showWatchlist && (
         <Watchlist
