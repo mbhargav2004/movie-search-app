@@ -5,13 +5,10 @@ export const searchMovies = async (query) => {
     `https://www.omdbapi.com/?apikey=${API_KEY}&s=${query}`
   );
 
-  const data = await response.json();
-
-  return data;
+  return response.json();
 };
-export const getMovieDetails = async (
-  imdbID
-) => {
+
+export const getMovieDetails = async (imdbID) => {
   const response = await fetch(
     `https://www.omdbapi.com/?apikey=${API_KEY}&i=${imdbID}&plot=full`
   );

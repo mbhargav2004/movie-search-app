@@ -3,7 +3,10 @@ import SearchBar from "./components/SearchBar";
 import MovieGrid from "./components/MovieGrid";
 import Loader from "./components/Loader";
 import ErrorMessage from "./components/ErrorMessage";
+import MovieModal from "./components/MovieModal";
+import Watchlist from "./components/Watchlist";
 
+import "./App.css";
 
 import {
   searchMovies,
@@ -15,6 +18,20 @@ function App() {
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [selectedMovie, setSelectedMovie] = useState(null);
+
+  const [showWatchlist, setShowWatchlist] =
+    useState(false);
+
+  const [watchlist, setWatchlist] =
+    useState(() => {
+      const saved =
+        localStorage.getItem("watchlist");
+
+      return saved
+        ? JSON.parse(saved)
+        : [];
+    });
 
   useEffect(() => {
     const fetchMovies = async () => {
@@ -28,17 +45,20 @@ function App() {
         setLoading(true);
         setError("");
 
-        const data = await searchMovies(query);
+        const data =
+          await searchMovies(query);
 
         if (data.Response === "False") {
-          setError("No movies found");
           setMovies([]);
+          setError("No movies found");
         } else {
           setMovies(data.Search);
         }
-      } catch (err) {
-        setError("Something went wrong");
+      } catch (error) {
         setMovies([]);
+        setError(
+          "Something went wrong"
+        );
       } finally {
         setLoading(false);
       }
@@ -46,6 +66,33 @@ function App() {
 
     fetchMovies();
   }, [query]);
+
+  useEffect(() => {
+    const handleEscape = (e) => {
+      if (e.key === "Escape") {
+        setSelectedMovie(null);
+      }
+    };
+
+    window.addEventListener(
+      "keydown",
+      handleEscape
+    );
+
+    return () => {
+      window.removeEventListener(
+        "keydown",
+        handleEscape
+      );
+    };
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem(
+      "watchlist",
+      JSON.stringify(watchlist)
+    );
+  }, [watchlist]);
 
   const handleMovieClick = async (
     imdbID
@@ -55,33 +102,100 @@ function App() {
         await getMovieDetails(imdbID);
 
       setSelectedMovie(movie);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      console.error(error);
     }
+  };
+
+  const addToWatchlist = (movie) => {
+  console.log("ADDING:", movie.Title);
+
+  setWatchlist((prev) => [
+    ...prev,
+    movie,
+  ]);
+};
+
+ const removeFromWatchlist = (imdbID) => {
+  console.log("REMOVING:", imdbID);
+
+  setWatchlist((prev) =>
+    prev.filter(
+      (movie) =>
+        movie.imdbID !== imdbID
+    )
+  );
+};
+
+  const closeModal = () => {
+    setSelectedMovie(null);
   };
 
   return (
     <div>
       <h1>Movie Search App</h1>
 
-      <SearchBar
-        query={query}
-        setQuery={setQuery}
-      />
+      <div className="view-toggle">
+        <button
+          onClick={() =>
+            setShowWatchlist(false)
+          }
+        >
+          Search Movies
+        </button>
 
-      {loading && <Loader />}
+        <button
+          onClick={() =>
+            setShowWatchlist(true)
+          }
+        >
+          Watchlist
+        </button>
+      </div>
 
-      {error && (
-        <ErrorMessage message={error} />
+      {!showWatchlist && (
+        <>
+          <SearchBar
+            query={query}
+            setQuery={setQuery}
+          />
+
+          {loading && <Loader />}
+
+          {error && (
+            <ErrorMessage
+              message={error}
+            />
+          )}
+
+          {!loading && !error && (
+            <MovieGrid
+              movies={movies}
+              onSelect={
+                handleMovieClick
+              }
+              watchlist={watchlist}
+            />
+          )}
+        </>
       )}
 
-      {!loading && !error && (
-        <MovieGrid
-          movies={movies}
-          onSelect={handleMovieClick}
+      {showWatchlist && (
+        <Watchlist
+          watchlist={watchlist}
+          removeFromWatchlist={
+            removeFromWatchlist
+          }
         />
       )}
 
+      <MovieModal
+        movie={selectedMovie}
+        onClose={closeModal}
+        addToWatchlist={
+          addToWatchlist
+        }
+      />
     </div>
   );
 }
